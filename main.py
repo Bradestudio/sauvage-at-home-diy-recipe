@@ -38,6 +38,14 @@ ENTRY = (
 )
 
 
+def check_notes_present(text):
+    """Every named note must appear in the recipe text."""
+    for note in ("bergamot", "Sichuan pepper", "lavender",
+                 "star anise", "ambroxan", "vanilla"):
+        if note not in text:
+            sys.exit("entry must name the note: %s" % note)
+
+
 def main():
     text = ENTRY
     if not text or not text.strip():
@@ -47,16 +55,14 @@ def main():
     if not 1 <= len(text) <= 1000:
         sys.exit("entry must be 1-1000 characters, got %d" % len(text))
     # All six public notes must be present, in the right places.
-    for note in ("bergamot", "Sichuan pepper", "lavender",
-                 "star anise", "ambroxan", "vanilla"):
-        if note not in text:
-            sys.exit("entry must name the note: %s" % note)
+    check_notes_present(text)
     # The note architecture must read in order: base, heart, top.
     if not (text.index("Base first") < text.index("Heart next")
             < text.index("Top last")):
         sys.exit("entry must mix base, then heart, then top")
     # Proportions must add up: 18+18+16+8+6+24 = 90 drops = 4.5 ml,
     # and 4.5 ml concentrate + 25.5 ml alcohol = 30 ml at 15%.
+    # (One drop is taken as 0.05 ml, so 90 drops is 4.5 ml.)
     drops = (18, 18, 16, 8, 6, 24)
     if sum(drops) != 90:
         sys.exit("concentrate drops must total 90, got %d" % sum(drops))
